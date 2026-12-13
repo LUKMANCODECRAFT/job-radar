@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@fontsource-variable/syne";
+@import "@fontsource-variable/dm-sans";
+
+@theme {
+  --color-ink: #0e1726;
+  --color-slate: #16233a;
+  --color-raise: #1d2d48;
+  --color-line: #2a3b57;
+  --color-text: #e8edf6;
+  --color-muted: #8fa0ba;
+  --color-signal: #f2b53a; /* "new" and nothing else */
+  --color-link: #4cc2f0; /* things you can click */
+  --color-ok: #52d6a2;
+  --color-bad: #ff7a7a;
+
+  --font-display: "Syne Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-text);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-link) 35%, transparent);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Tabular figures keep counts from jittering as they change. */
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
