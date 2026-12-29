@@ -121,7 +121,7 @@ and the title, issuer and link as the fields.
 cd backend && python -m pytest
 ```
 
-45 tests cover duplicate detection, both parsers (including the changed-markup fallback),
+47 tests cover duplicate detection, both parsers (including the changed-markup fallback),
 the scan pipeline (dedupe across keywords and boards, exclusions, partial and total failure,
 alert retry, concurrent runs), both notifiers, and the API.
 
