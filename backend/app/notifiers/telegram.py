@@ -57,16 +57,21 @@ def notify(settings: Settings, jobs: list[Job]) -> bool:
     cap = max(1, settings.max_alerts_per_run)
     head, rest = jobs[:cap], jobs[cap:]
     sent = 0
+    all_sent = True
     with httpx.Client(timeout=15) as client:
         for job in head:
             try:
                 send_message(settings, format_job(job), client)
                 sent += 1
             except Exception as exc:  # keep going: one bad message must not block the rest
+                all_sent = False
                 log.error("Telegram send failed: %s", exc)
         if rest and sent:
             try:
                 send_message(settings, f"…and <b>{len(rest)}</b> more new listings. Open the dashboard to see them.", client)
             except Exception as exc:
+                all_sent = False
                 log.error("Telegram summary failed: %s", exc)
-    return sent > 0
+        elif rest:
+            all_sent = False
+    return all_sent
