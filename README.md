@@ -70,9 +70,11 @@ Press **Send test alert** in the dashboard to confirm each channel works.
   The database enforces it with a unique constraint.
 - **First run.** The first scan can find a lot. Telegram sends at most `MAX_ALERTS_PER_RUN`
   individual messages and then one line saying how many more there were. Email is one digest.
-- **Failed alerts retry.** If every alert channel fails, the listings stay "not notified" and
-  go out on the next scan. If you have no channel set up, listings are marked as notified so
-  adding one later doesn't flood you with old results.
+- **Failed alerts retry.** If a configured channel reports a failure, listings stay
+  "not notified" and are retried on a later scan. A partially delivered Telegram batch can
+  repeat messages that already succeeded; retries favor delivery over avoiding duplicates.
+  If no channel is configured, listings are marked as notified so adding one later does not
+  flood you with old results.
 - **Partial failures.** If one board is down, the other still runs. The scan is recorded as
   "Done with errors" and the dashboard shows what went wrong.
 - **One scan at a time.** A scheduled scan and a manual one never overlap.
