@@ -59,6 +59,38 @@ def test_telegram_caps_individual_messages_and_adds_summary(monkeypatch):
     assert "2</b> more" in sent[-1]
 
 
+def test_telegram_partial_message_failure_returns_false(monkeypatch):
+    sent = []
+
+    def flaky_send(_settings, text, client=None):
+        sent.append(text)
+        if "Job 2" in text:
+            raise RuntimeError("temporary failure")
+
+    monkeypatch.setattr(tg, "send_message", flaky_send)
+    s = settings(telegram_bot_token="t", telegram_chat_id="1", max_alerts_per_run=3)
+    ok = tg.notify(s, [make_job(title=f"Job {i}") for i in range(3)])
+
+    assert ok is False
+    assert len(sent) == 3  # continue sending after one message fails
+
+
+def test_telegram_summary_failure_returns_false(monkeypatch):
+    sent = []
+
+    def flaky_send(_settings, text, client=None):
+        sent.append(text)
+        if "more new listings" in text:
+            raise RuntimeError("temporary failure")
+
+    monkeypatch.setattr(tg, "send_message", flaky_send)
+    s = settings(telegram_bot_token="t", telegram_chat_id="1", max_alerts_per_run=1)
+    ok = tg.notify(s, [make_job(title=f"Job {i}") for i in range(2)])
+
+    assert ok is False
+    assert len(sent) == 2  # one job plus the failed remainder summary
+
+
 def test_telegram_disabled_without_credentials():
     assert tg.notify(settings(), [make_job()]) is False
 
